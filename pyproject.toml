@@ -3,6 +3,7 @@ name = "shx"
 version = "0.1.0"
 description = "Shared shell exchange: reverse-shell handler with a local WebUI and agent-native tooling"
 readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115,<0.116",
