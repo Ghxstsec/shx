@@ -39,7 +39,7 @@ For the full design specification, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTUR
 Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/<your-org>/shx.git
+git clone https://github.com/Ghxstsec/shx.git
 cd shx
 uv venv --python 3.13
 uv pip install -e ".[dev]"
