@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>shx — shared shell exchange</title>
+  <link rel="stylesheet" href="/static/vendor/xterm.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div id="token-gate" class="gate hidden">
+    <div class="gate-card">
+      <div class="gate-logo">shx<span>_</span></div>
+      <p class="gate-sub">Shared shell exchange. Paste the token printed by <code>shx serve</code>.</p>
+      <form id="token-form" class="gate-form">
+        <input id="token-input" type="password" placeholder="daemon token" autocomplete="off" spellcheck="false" autofocus>
+        <button type="submit" class="btn primary">Connect</button>
+      </form>
+      <div class="gate-foot">local only · 127.0.0.1</div>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">shx</span>
+        <span class="brand-sub">shared shell exchange</span>
+      </div>
+      <button id="palette-btn" class="palette-btn" title="Command palette (Ctrl/Cmd+K)">
+        <kbd>⌘K</kbd>
+        <span>Search sessions, tools, actions…</span>
+      </button>
+      <div class="top-actions">
+        <span id="daemon-status" class="pill"><i class="dot"></i><span id="daemon-text">connecting…</span></span>
+        <button id="btn-refresh" class="icon-btn" title="Refresh sessions">⟳</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-head">
+          <span class="label">Sessions</span>
+          <button id="new-listener" class="icon-btn accent" title="New listener">+</button>
+        </div>
+        <div class="search-wrap">
+          <input id="session-filter" class="input compact" placeholder="filter sessions" autocomplete="off">
+        </div>
+        <ul id="session-list" class="session-list"></ul>
+        <div class="sidebar-foot">
+          <div id="stats-mini" class="stats-mini">—</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="session-bar">
+          <div class="session-id">
+            <span id="session-title" class="title">No session selected</span>
+            <span id="session-meta" class="meta"></span>
+            <span id="driver-badge" class="badge"></span>
+            <span id="secret-badge" class="badge secret hidden">secret input</span>
+          </div>
+          <div class="toolbar">
+            <button id="btn-probe" class="btn small">Probe</button>
+            <button id="btn-upgrade" class="btn small">TTY</button>
+            <button id="btn-secret" class="btn small">Secret</button>
+            <button id="btn-takeover" class="btn small">Take over</button>
+            <button id="btn-clear" class="btn small ghost">Clear</button>
+          </div>
+        </div>
+
+        <div class="workspace">
+          <section class="term-pane">
+            <div id="terminal" class="terminal">
+              <pre id="term-fallback" class="term-fallback"></pre>
+              <input id="term-input" class="term-input" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="term-foot">
+              <span id="term-size" class="mono">—</span>
+              <span id="cursor-badge" class="mono">cursor 0</span>
+              <span id="io-badge" class="mono">0 B in / 0 B out</span>
+              <span class="spacer"></span>
+              <label class="toggle" title="Auto-scroll on new output">
+                <input type="checkbox" id="follow-toggle" checked><span>follow</span>
+              </label>
+            </div>
+          </section>
+
+          <div id="splitter" class="splitter" title="Drag to resize"></div>
+
+          <aside id="dock" class="dock">
+            <nav class="tabs" id="dock-tabs">
+              <button class="tab active" data-tab="tools">Tools</button>
+              <button class="tab" data-tab="findings">Findings <span id="findings-count" class="count hidden">0</span></button>
+              <button class="tab" data-tab="audit">Audit</button>
+              <button class="tab" data-tab="target">Target</button>
+            </nav>
+
+            <div class="tab-body">
+              <section class="panel active" data-panel="tools">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">PrivEsc arsenal</div>
+                    <div class="panel-sub">Upload once. Run without flooding the agent.</div>
+                  </div>
+                  <button id="btn-sync-all" class="btn small">Sync all</button>
+                </div>
+                <div id="arsenal-filters" class="chips"></div>
+                <div id="tool-list" class="tool-list"><div class="empty">Loading arsenal…</div></div>
+                <div id="run-result" class="run-result hidden"></div>
+              </section>
+
+              <section class="panel" data-panel="findings">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">Findings</div>
+                    <div class="panel-sub">Structured, high-signal lines only.</div>
+                  </div>
+                  <button id="btn-analyze" class="btn small primary">Analyze</button>
+                </div>
+                <div class="row gap">
+                  <select id="artifact-select" class="input compact"></select>
+                  <input id="artifact-path" class="input compact grow" placeholder="/tmp/.shx-linpeas.out" autocomplete="off">
+                </div>
+                <div id="findings-body" class="findings-body">
+                  <div class="empty">Run a tool, then analyze its artifact.</div>
+                </div>
+              </section>
+
+              <section class="panel" data-panel="audit">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">Audit</div>
+                    <div class="panel-sub">Who wrote what, in order.</div>
+                  </div>
+                  <button id="btn-audit-clear" class="btn small ghost">Clear</button>
+                </div>
+                <input id="audit-filter" class="input compact" placeholder="filter actor or text" autocomplete="off">
+                <div id="audit-log" class="audit-log"></div>
+              </section>
+
+              <section class="panel" data-panel="target">
+                <div class="panel-head">
+                  <div>
+                    <div class="panel-title">Target</div>
+                    <div class="panel-sub">Capabilities from the last probe.</div>
+                  </div>
+                  <button id="btn-probe-2" class="btn small">Probe</button>
+                </div>
+                <div id="target-body" class="target-body">
+                  <div class="empty">No probe yet.</div>
+                </div>
+              </section>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="palette" class="overlay hidden">
+    <div class="palette-card">
+      <input id="palette-input" class="palette-input" placeholder="Type a command…" autocomplete="off" spellcheck="false">
+      <ul id="palette-list" class="palette-list"></ul>
+      <div class="palette-foot"><kbd>↑</kbd><kbd>↓</kbd> navigate <kbd>↵</kbd> run <kbd>esc</kbd> close</div>
+    </div>
+  </div>
+
+  <div id="modal" class="overlay hidden">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions" id="modal-actions"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="/static/vendor/xterm.js"></script>
+  <script src="/static/vendor/xterm-addon-fit.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# shx runtime
+.shx/
+data/
+*.cast
+events.jsonl
+audit.jsonl
+
+# local
+.env

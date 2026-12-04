@@ -1,0 +1,188 @@
+# Bundled arsenal manifest.
+#
+# sha256: null means "unpinned". `shx arsenal sync` records the observed hash in
+# ~/.shx/arsenal/pins.json and warns. Set a hash here to enforce it.
+# URLs use /latest/download where possible; they change over time by design.
+#
+# Categories: enum (linux), docker, windows. Everything here is enumeration
+# only: no auto-exploitation. Exploits stay a human decision.
+
+- id: linpeas
+  name: LinPEAS
+  os: linux
+  arch: any
+  category: enum
+  url: https://github.com/peass-ng/PEASS-ng/releases/latest/download/linpeas.sh
+  default_cmd: "sh {path} -q"
+  timeout_ms: 180000
+  background: true
+  output_file: /tmp/.shx-linpeas.out
+  notes: "Linux privilege escalation enumeration. Large output: query by grep."
+
+- id: lse
+  name: linux-smart-enumeration
+  os: linux
+  arch: any
+  category: enum
+  url: https://raw.githubusercontent.com/diego-treitos/linux-smart-enumeration/master/lse.sh
+  default_cmd: "sh {path} -l 2"
+  timeout_ms: 180000
+  background: true
+  output_file: /tmp/.shx-lse.out
+  notes: Lower-noise alternative to linpeas.
+
+- id: linenum
+  name: LinEnum
+  os: linux
+  arch: any
+  category: enum
+  url: https://raw.githubusercontent.com/rebootuser/LinEnum/master/LinEnum.sh
+  default_cmd: "bash {path}"
+  timeout_ms: 180000
+  background: true
+  output_file: /tmp/.shx-linenum.out
+  notes: Classic enumeration script.
+
+- id: les
+  name: linux-exploit-suggester
+  os: linux
+  arch: any
+  category: enum
+  url: https://raw.githubusercontent.com/mzet-/linux-exploit-suggester/master/linux-exploit-suggester.sh
+  default_cmd: "bash {path}"
+  timeout_ms: 180000
+  background: true
+  output_file: /tmp/.shx-les.out
+  notes: Maps the kernel to known local exploits. Review before exploiting.
+
+- id: linuxprivchecker
+  name: linuxprivchecker
+  os: linux
+  arch: any
+  category: enum
+  url: https://raw.githubusercontent.com/sleventyeleven/linuxprivchecker/master/linuxprivchecker.py
+  default_cmd: "python2 {path}"
+  timeout_ms: 180000
+  background: true
+  output_file: /tmp/.shx-linuxprivchecker.out
+  notes: Python 2 enumeration script (requires python2 on target).
+
+- id: upc
+  name: unix-privesc-check
+  os: linux
+  arch: any
+  category: enum
+  url: https://raw.githubusercontent.com/pentestmonkey/unix-privesc-check/master/upc.sh
+  default_cmd: "sh {path}"
+  timeout_ms: 180000
+  background: true
+  output_file: /tmp/.shx-upc.out
+  notes: POSIX-sh enumeration, works on minimal systems.
+
+- id: suid3num
+  name: SUID3NUM
+  os: linux
+  arch: any
+  category: enum
+  url: https://raw.githubusercontent.com/Anon-Exploiter/SUID3NUM/master/suid3num.py
+  default_cmd: "python3 {path}"
+  timeout_ms: 120000
+  background: true
+  output_file: /tmp/.shx-suid3num.out
+  notes: SUID inventory with GTFOBins cross-reference.
+
+- id: pspy64
+  name: pspy (amd64)
+  os: linux
+  arch: amd64
+  category: enum
+  url: https://github.com/DominicBreuker/pspy/releases/latest/download/pspy64
+  default_cmd: "{path} -pf -i 1000"
+  timeout_ms: 120000
+  background: true
+  output_file: /tmp/.shx-pspy.out
+  notes: "Watch processes without root. Run in background, then grep."
+
+- id: pspy32
+  name: pspy (386)
+  os: linux
+  arch: i386
+  category: enum
+  url: https://github.com/DominicBreuker/pspy/releases/latest/download/pspy32
+  default_cmd: "{path} -pf -i 1000"
+  timeout_ms: 120000
+  background: true
+  output_file: /tmp/.shx-pspy32.out
+  notes: 32-bit build for small containers.
+
+- id: deepce
+  name: deepce
+  os: linux
+  arch: any
+  category: docker
+  url: https://raw.githubusercontent.com/stealthcopter/deepce/main/deepce.sh
+  default_cmd: "sh {path}"
+  timeout_ms: 120000
+  background: true
+  output_file: /tmp/.shx-deepce.out
+  notes: Docker container enumeration and escape checks.
+
+- id: winpeas
+  name: winPEAS (x64)
+  os: windows
+  arch: amd64
+  category: windows
+  url: https://github.com/peass-ng/PEASS-ng/releases/latest/download/winPEASx64.exe
+  default_cmd: "{path}"
+  timeout_ms: 180000
+  background: true
+  output_file: C:\\Windows\\Temp\\shx-winpeas.out
+  notes: Windows privilege escalation enumeration.
+
+- id: powerup
+  name: PowerUp
+  os: windows
+  arch: any
+  category: windows
+  url: https://raw.githubusercontent.com/PowerShellMafia/PowerSploit/master/Privesc/PowerUp.ps1
+  default_cmd: "powershell -nop -ep bypass -c . {path}; Invoke-AllChecks"
+  timeout_ms: 180000
+  background: true
+  output_file: C:\\Windows\\Temp\\shx-powerup.out
+  notes: PowerShell privesc checks (unquoted paths, modifiable services).
+
+- id: seatbelt
+  name: Seatbelt
+  os: windows
+  arch: amd64
+  category: windows
+  url: https://github.com/GhostPack/Seatbelt/releases/latest/download/Seatbelt.exe
+  default_cmd: "{path} -group=all"
+  timeout_ms: 180000
+  background: true
+  output_file: C:\\Windows\\Temp\\shx-seatbelt.out
+  notes: "Host survey: privileges, AV, autoruns, users."
+
+- id: sharpup
+  name: SharpUp
+  os: windows
+  arch: amd64
+  category: windows
+  url: https://github.com/GhostPack/SharpUp/releases/latest/download/SharpUp.exe
+  default_cmd: "{path} audit"
+  timeout_ms: 120000
+  background: true
+  output_file: C:\\Windows\\Temp\\shx-sharpup.out
+  notes: C# port of PowerUp checks.
+
+- id: sherlock
+  name: Sherlock
+  os: windows
+  arch: any
+  category: windows
+  url: https://raw.githubusercontent.com/rasta-mouse/Sherlock/master/Sherlock.ps1
+  default_cmd: "powershell -nop -ep bypass -c . {path}; Find-AllVulns"
+  timeout_ms: 180000
+  background: true
+  output_file: C:\\Windows\\Temp\\shx-sherlock.out
+  notes: Missing-patch / local privilege escalation check.
