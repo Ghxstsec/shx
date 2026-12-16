@@ -1,5 +1,8 @@
 # shx — Shared Shell Exchange
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/ghxstsec-shx-gpkx44?v=31b7c263853e0a9967af3aff5214bb97)](https://m8ven.ai/mcp/ghxstsec-shx-gpkx44?s=readme)
+
+
 > **Penelope + tmux + MCP** over the same live reverse shell — a multi-session shell handler with a local WebUI where humans and coding agents share control in real time.
 
 ---
@@ -224,4 +227,3 @@ uv run pytest -q
 uv run ruff check src tests
 ```
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/ghxstsec-shx-gpkx44?v=31b7c263853e0a9967af3aff5214bb97)](https://m8ven.ai/mcp/ghxstsec-shx-gpkx44?s=readme)
